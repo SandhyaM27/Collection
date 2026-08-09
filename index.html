@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Collections — A Learner's Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --bg:#FFFFFF;
+  --bg-subtle:#F6F7F9;
+  --bg-card:#FFFFFF;
+  --bg-hover:#F0F2F5;
+  --border:#E4E7EC;
+  --border-soft:#EDEFF3;
+  --text:#151A26;
+  --text-dim:#5B6472;
+  --text-faint:#9AA3B2;
+  --accent:#3454D1;
+  --accent-soft:#EBF0FF;
+  --accent-dim:#2542A8;
+  --iface:#7C3AED;
+  --iface-soft:#F3EBFF;
+  --cls:#2563EB;
+  --cls-soft:#EAF1FF;
+  --legacy:#B45309;
+  --legacy-soft:#FEF3E0;
+  --good:#0F9D66;
+  --good-soft:#E7F8F0;
+  --warn:#B45309;
+  --warn-soft:#FEF3E0;
+  --bad:#DC2626;
+  --bad-soft:#FDECEC;
+  --code-bg:#0D1117;
+  --code-text:#C9D1D9;
+  --disp:'Sora', sans-serif;
+  --body:'Inter', sans-serif;
+  --mono:'JetBrains Mono', monospace;
+  --shadow-sm:0 1px 2px rgba(16,24,40,0.05);
+  --shadow-md:0 4px 14px rgba(16,24,40,0.08);
+  --radius:10px;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#0B0E14;
+  --bg-subtle:#10141D;
+  --bg-card:#12161F;
+  --bg-hover:#1A1F2B;
+  --border:#232939;
+  --border-soft:#1C2130;
+  --text:#E7E9EE;
+  --text-dim:#9AA3B5;
+  --text-faint:#5F6779;
+  --accent:#7C93F5;
+  --accent-soft:#1A2140;
+  --accent-dim:#96A9FA;
+  --iface:#B79CFF;
+  --iface-soft:#221A3B;
+  --cls:#7CA6FF;
+  --cls-soft:#161F3B;
+  --legacy:#F0B155;
+  --legacy-soft:#2A2113;
+  --good:#4ADE94;
+  --good-soft:#0F2A1E;
+  --warn:#F0B155;
+  --warn-soft:#2A2113;
+  --bad:#FF8080;
+  --bad-soft:#301616;
+  --code-bg:#0A0D13;
+  --code-text:#C9D1D9;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+@media (prefers-reduced-motion: reduce){ *{animation-duration:0.01ms !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;} }
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--body);
+  line-height:1.6; font-size:15.5px; transition:background .2s ease, color .2s ease;
+}
+h1,h2,h3,h4{font-family:var(--disp); font-weight:600; color:var(--text); margin:0; letter-spacing:-0.01em;}
+a{color:var(--accent); text-decoration:none;}
+a:hover{text-decoration:underline;}
+code{font-family:var(--mono);}
+::selection{background:var(--accent-soft); color:var(--accent-dim);}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px;}
+button{font-family:inherit;}
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+.topbar{
+  position:sticky; top:0; z-index:50; height:58px; display:flex; align-items:center; gap:14px;
+  padding:0 18px; background:rgba(255,255,255,0.85); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+html[data-theme="dark"] .topbar{background:rgba(11,14,20,0.85);}
+.brand{display:flex; align-items:center; gap:9px; font-family:var(--disp); font-weight:700; font-size:15.5px; flex:0 0 auto; white-space:nowrap;}
+.brand .mark{
+  width:28px; height:28px; border-radius:7px; background:var(--accent); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:12px; font-weight:700;
+}
+.menu-btn{
+  display:none; width:36px; height:36px; border-radius:8px; border:1px solid var(--border); background:var(--bg-card);
+  color:var(--text); align-items:center; justify-content:center; cursor:pointer; flex:0 0 auto;
+}
+
+.searchwrap{position:relative; flex:1; max-width:420px; margin:0 auto;}
+.searchbox{
+  width:100%; padding:8px 12px 8px 34px; border-radius:8px; border:1px solid var(--border);
+  background:var(--bg-subtle); color:var(--text); font-size:13.5px; font-family:var(--body);
+}
+.searchbox:focus{background:var(--bg); border-color:var(--accent);}
+.searchwrap .sicon{position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--text-faint); font-size:14px; pointer-events:none;}
+.searchwrap .skey{position:absolute; right:9px; top:50%; transform:translateY(-50%); font-family:var(--mono); font-size:10.5px; color:var(--text-faint); border:1px solid var(--border); border-radius:5px; padding:1.5px 5px; pointer-events:none;}
+.search-results{
+  position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--bg-card); border:1px solid var(--border);
+  border-radius:10px; box-shadow:var(--shadow-md); max-height:340px; overflow-y:auto; display:none; z-index:60;
+}
+.search-results.show{display:block;}
+.sr-item{padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--border-soft);}
+.sr-item:last-child{border-bottom:none;}
+.sr-item:hover, .sr-item.active{background:var(--bg-hover);}
+.sr-title{font-size:13.5px; font-weight:600; color:var(--text); display:flex; align-items:center; gap:7px;}
+.sr-group{font-size:11px; color:var(--text-faint); font-family:var(--mono); margin-top:2px;}
+.sr-empty{padding:16px; text-align:center; color:var(--text-faint); font-size:13px;}
+
+.topbar-right{display:flex; align-items:center; gap:8px; flex:0 0 auto;}
+.icon-btn{
+  width:36px; height:36px; border-radius:8px; border:1px solid var(--border); background:var(--bg-card);
+  color:var(--text-dim); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:15px;
+  transition:border-color .15s ease, color .15s ease;
+}
+.icon-btn:hover{border-color:var(--accent); color:var(--accent);}
+.progress-chip{
+  display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11.5px; color:var(--text-dim);
+  border:1px solid var(--border); border-radius:100px; padding:6px 12px 6px 10px; white-space:nowrap;
+}
+.progress-track{width:56px; height:5px; border-radius:3px; background:var(--border); overflow:hidden;}
+.progress-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--accent), var(--good)); border-radius:3px; transition:width .4s ease;}
+
+.shell{display:flex; max-width:1440px; margin:0 auto;}
+.scrim{display:none; position:fixed; inset:0; background:rgba(10,12,18,0.5); z-index:70;}
+.scrim.show{display:block;}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar{
+  width:272px; flex:0 0 272px; position:sticky; top:58px; align-self:flex-start;
+  height:calc(100vh - 58px); overflow-y:auto; border-right:1px solid var(--border);
+  padding:18px 10px 40px 10px;
+}
+.navgroup{margin-bottom:6px;}
+.navgroup-label{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-faint);
+  padding:14px 12px 6px 12px;
+}
+.navlink{
+  display:flex; align-items:center; gap:9px; padding:7px 12px; border-radius:7px; color:var(--text-dim);
+  font-size:13.5px; cursor:pointer; margin-bottom:1px; position:relative;
+}
+.navlink:hover{background:var(--bg-hover); color:var(--text); text-decoration:none;}
+.navlink.active{background:var(--accent-soft); color:var(--accent-dim); font-weight:600;}
+.navlink .dot{width:6px; height:6px; border-radius:50%; background:var(--border); flex:0 0 auto;}
+.navlink.visited .dot{background:var(--good);}
+.navlink.active .dot{background:var(--accent);}
+.navlink .nlbl{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.navlink .ntag{font-family:var(--mono); font-size:9px; padding:1.5px 5px; border-radius:4px; flex:0 0 auto;}
+.navlink .ntag.iface{background:var(--iface-soft); color:var(--iface);}
+.navlink .ntag.cls{background:var(--cls-soft); color:var(--cls);}
+.navlink .ntag.legacy{background:var(--legacy-soft); color:var(--legacy);}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+.main{flex:1; min-width:0; padding:0 0 90px 0;}
+.content{max-width:760px; margin:0 auto; padding:40px 32px 0 32px;}
+.content-head{margin-bottom:26px;}
+.crumb{font-family:var(--mono); font-size:11.5px; color:var(--text-faint); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.06em;}
+.badges{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+.badge{font-family:var(--mono); font-size:11px; padding:3px 9px; border-radius:100px; font-weight:600; border:1px solid transparent;}
+.badge.iface{background:var(--iface-soft); color:var(--iface);}
+.badge.cls{background:var(--cls-soft); color:var(--cls);}
+.badge.legacy{background:var(--legacy-soft); color:var(--legacy);}
+.badge.outline{background:transparent; border-color:var(--border); color:var(--text-dim);}
+.content-head h1{font-size:30px; line-height:1.2;}
+.dek{color:var(--text-dim); font-size:16px; margin-top:10px; max-width:62ch;}
+
+.tbody{font-size:15.5px; color:var(--text);}
+.tbody p{color:var(--text-dim); margin:14px 0;}
+.tbody strong{color:var(--text); font-weight:600;}
+.tbody h2{font-size:20px; margin:34px 0 12px 0; padding-top:6px;}
+.tbody h3{font-size:16.5px; margin:22px 0 8px 0;}
+.tbody ul, .tbody ol{color:var(--text-dim); padding-left:22px; margin:14px 0;}
+.tbody li{margin-bottom:6px;}
+.tbody li strong{color:var(--text);}
+
+/* code blocks */
+.codeblock{
+  position:relative; background:var(--code-bg); border-radius:10px; margin:16px 0; overflow:hidden; border:1px solid #1E242E;
+}
+.code-toolbar{display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border-bottom:1px solid #1E242E;}
+.code-toolbar .lang{font-family:var(--mono); font-size:10.5px; color:#6E7681; text-transform:uppercase; letter-spacing:0.06em;}
+.copy-btn{
+  font-family:var(--mono); font-size:11px; color:#8B949E; background:#161B22; border:1px solid #262C36;
+  padding:4px 9px; border-radius:6px; cursor:pointer; display:flex; align-items:center; gap:5px; transition:all .15s ease;
+}
+.copy-btn:hover{color:#fff; border-color:#3a4150;}
+.copy-btn.copied{color:var(--good); border-color:var(--good);}
+.codeblock pre{margin:0; padding:14px 16px; overflow-x:auto;}
+.codeblock code{font-family:var(--mono); font-size:13px; line-height:1.65; color:var(--code-text); white-space:pre;}
+.tok-kw{color:#FF7B72;}
+.tok-ty{color:#79C0FF;}
+.tok-st{color:#A5D6A7;}
+.tok-cm{color:#6E7681; font-style:italic;}
+.tok-nu{color:#F2A65A;}
+.tok-an{color:#D2A8FF;}
+.tok-me{color:#D2A8FF;}
+
+.outputblock{background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; margin:12px 0 20px 0; overflow:hidden;}
+.output-label{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-faint); padding:8px 14px; border-bottom:1px solid var(--border);}
+.outputblock pre{margin:0; padding:12px 16px; font-family:var(--mono); font-size:12.5px; color:var(--good); white-space:pre-wrap; overflow-x:auto;}
+
+/* callouts */
+.callout{border-radius:10px; padding:14px 16px; margin:18px 0; font-size:14px; color:var(--text-dim); border:1px solid var(--border); border-left-width:3px;}
+.callout .ct{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; font-weight:700; display:block; margin-bottom:5px;}
+.callout.use{border-left-color:var(--good); background:var(--good-soft);}
+.callout.use .ct{color:var(--good);}
+.callout.warn{border-left-color:var(--warn); background:var(--warn-soft);}
+.callout.warn .ct{color:var(--warn);}
+.callout.info{border-left-color:var(--accent); background:var(--accent-soft);}
+.callout.info .ct{color:var(--accent-dim);}
+.callout.avoid{border-left-color:var(--bad); background:var(--bad-soft);}
+.callout.avoid .ct{color:var(--bad);}
+
+/* tables */
+.twrap{overflow-x:auto; margin:16px 0;}
+table.dtable{width:100%; border-collapse:collapse; font-size:13.5px;}
+table.dtable th, table.dtable td{border:1px solid var(--border); padding:9px 12px; text-align:left; white-space:nowrap;}
+table.dtable th{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-faint); background:var(--bg-subtle);}
+table.dtable td.big-o{font-family:var(--mono); font-weight:600;}
+table.dtable td.big-o.g{color:var(--good);}
+table.dtable td.big-o.m{color:var(--warn);}
+table.dtable td.big-o.b{color:var(--bad);}
+table.dtable tr:hover td{background:var(--bg-subtle);}
+
+/* cards / grid */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:16px 0;}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:16px 0;}
+.mini-card{border:1px solid var(--border); border-radius:10px; padding:14px 16px; background:var(--bg-card);}
+.mini-card h4{font-size:13.5px; margin-bottom:5px;}
+.mini-card p{font-size:12.5px; color:var(--text-dim); margin:0;}
+
+/* diagram */
+.diagram-wrap{border:1px solid var(--border); border-radius:12px; padding:22px 14px; background:var(--bg-subtle); margin:18px 0;}
+.dtree{position:relative; width:100%;}
+.dtree svg{position:absolute; inset:0; width:100%; height:100%;}
+.dline{stroke:var(--text-faint); stroke-width:1.3; vector-effect:non-scaling-stroke;}
+.dline.dashed{stroke-dasharray:4 3;}
+.dnode{
+  position:absolute; transform:translate(-50%,-50%); padding:6px 12px; border-radius:8px; background:var(--bg-card);
+  font-family:var(--mono); font-size:11.5px; white-space:nowrap; border:1.5px solid var(--border); z-index:2;
+}
+.dnode.iface{border-color:var(--iface); color:var(--iface);}
+.dnode.cls{border-color:var(--cls); color:var(--cls);}
+.dlegend{display:flex; gap:16px; flex-wrap:wrap; font-family:var(--mono); font-size:11px; color:var(--text-faint); margin-top:14px; padding-top:14px; border-top:1px solid var(--border);}
+.dlegend span{display:inline-flex; align-items:center; gap:6px;}
+.dlegend .sw{width:14px; height:10px; border-radius:3px; border:1.5px solid;}
+.dlegend .sw.iface{border-color:var(--iface);}
+.dlegend .sw.cls{border-color:var(--cls);}
+.dlegend .ln{width:16px; height:0; border-top:1.4px solid var(--text-faint); display:inline-block;}
+.dlegend .ln.dashed{border-top-style:dashed;}
+
+/* quiz */
+.quiz{border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin:32px 0 8px 0; background:var(--bg-subtle);}
+.quiz-head{display:flex; align-items:center; gap:9px; margin-bottom:4px;}
+.quiz-head .qi{font-family:var(--mono); font-size:11px; color:var(--accent-dim); text-transform:uppercase; letter-spacing:0.06em; font-weight:700;}
+.quiz h4{font-size:15.5px; margin:6px 0 14px 0;}
+.quiz-opts{display:flex; flex-direction:column; gap:8px;}
+.quiz-opt{
+  text-align:left; padding:10px 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-card);
+  color:var(--text); font-size:13.5px; cursor:pointer; transition:border-color .15s ease;
+}
+.quiz-opt:hover{border-color:var(--accent);}
+.quiz-opt.correct{border-color:var(--good); background:var(--good-soft); color:var(--good); font-weight:600;}
+.quiz-opt.incorrect{border-color:var(--bad); background:var(--bad-soft); color:var(--bad);}
+.quiz-opt:disabled{cursor:default;}
+.quiz-feedback{margin-top:12px; font-size:13.5px; color:var(--text-dim); display:none;}
+.quiz-feedback.show{display:block;}
+
+/* prev/next */
+.pagenav{max-width:760px; margin:52px auto 0 auto; padding:0 32px; display:flex; justify-content:space-between; gap:14px;}
+.pagenav-btn{
+  flex:1; border:1px solid var(--border); border-radius:10px; padding:14px 16px; display:flex; flex-direction:column;
+  cursor:pointer; background:var(--bg-card); transition:border-color .15s ease;
+}
+.pagenav-btn:hover{border-color:var(--accent); text-decoration:none;}
+.pagenav-btn.next{align-items:flex-end; text-align:right;}
+.pagenav-btn .pn-dir{font-family:var(--mono); font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.06em;}
+.pagenav-btn .pn-title{font-size:14.5px; font-weight:600; color:var(--text); margin-top:3px;}
+.pagenav-spacer{flex:1;}
+
+.tbody + .pagenav{display:none;}
+
+/* responsive */
+@media (max-width: 940px){
+  .sidebar{
+    position:fixed; top:58px; left:0; height:calc(100vh - 58px); width:82vw; max-width:300px;
+    background:var(--bg); transform:translateX(-100%); transition:transform .22s ease; z-index:75; box-shadow:var(--shadow-md);
+  }
+  .sidebar.open{transform:translateX(0);}
+  .menu-btn{display:flex;}
+  .searchwrap{display:none;}
+  .progress-chip .plabel{display:none;}
+  .content{padding:28px 18px 0 18px;}
+  .pagenav{padding:0 18px;}
+  .grid2, .grid3{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <div class="brand"><span class="mark">{ }</span><span>Java Collections</span></div>
+  <div class="searchwrap">
+    <span class="sicon">⌕</span>
+    <input type="text" class="searchbox" id="searchBox" placeholder="Search topics… (e.g. HashMap, Big-O)" autocomplete="off">
+    <span class="skey">/</span>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <div class="topbar-right">
+    <div class="progress-chip"><span class="plabel" id="progressLabel">0 / 0</span><span class="progress-track"><span class="progress-fill" id="progressFill"></span></span></div>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark / light mode">◐</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="content" id="content"></div>
+    <div class="pagenav" id="pagenav"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   GENERIC HELPERS
+   ============================================================ */
+function el(tag, cls, html){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
+function escapeHtml(s){
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function stripHtml(html){
+  var d = document.createElement('div');
+  d.innerHTML = html;
+  return d.textContent || '';
+}
+
+/* ---- Java syntax highlighter (single-pass regex tokenizer) ---- */
+var JAVA_MASTER_RE = new RegExp(
+  '(//[^\\n]*)' +                                    // 1 line comment
+  '|(/\\*[\\s\\S]*?\\*/)' +                           // 2 block comment
+  '|("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')' + // 3 string/char
+  '|(@[A-Za-z_]\\w*)' +                               // 4 annotation
+  '|\\b(abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|instanceof|int|interface|long|native|new|package|private|protected|public|return|short|static|strictfp|super|switch|synchronized|this|throw|throws|transient|try|void|volatile|while|var|record|yield|true|false|null|package)\\b' + // 5 keyword
+  '|\\b(\\d+\\.\\d+[fFdD]?|0[xX][0-9a-fA-F]+|\\d+[lLfFdD]?)\\b' + // 6 number
+  '|\\b([A-Z]\\w*)\\b' +                              // 7 type/class
+  '|\\b([a-zA-Z_$]\\w*)(?=\\()',                      // 8 method call
+  'g'
+);
+function highlightJava(rawText){
+  var escaped = escapeHtml(rawText);
+  return escaped.replace(JAVA_MASTER_RE, function(m, cm1, cm2, str, ann, kw, num, ty, me){
+    if(cm1 || cm2) return '<span class="tok-cm">' + m + '</span>';
+    if(str) return '<span class="tok-st">' + m + '</span>';
+    if(ann) return '<span class="tok-an">' + m + '</span>';
+    if(kw) return '<span class="tok-kw">' + m + '</span>';
+    if(num) return '<span class="tok-nu">' + m + '</span>';
+    if(ty) return '<span class="tok-ty">' + m + '</span>';
+    if(me) return '<span class="tok-me">' + m + '</span>';
+    return m;
+  });
+}
+
+/* ---- content-authoring helpers (return HTML strings) ---- */
+function code(raw){
+  return '<div class="codeblock"><div class="code-toolbar"><span class="lang">java</span>' +
+    '<button class="copy-btn" type="button" data-copy>Copy</button></div>' +
+    '<pre><code class="language-java">' + escapeHtml(raw.trim()) + '</code></pre></div>';
+}
+function output(raw){
+  return '<div class="outputblock"><div class="output-label">Output</div><pre>' + escapeHtml(raw.trim()) + '</pre></div>';
+}
+function callout(type, title, html){
+  return '<div class="callout ' + type + '"><span class="ct">' + title + '</span>' + html + '</div>';
+}
+function useWhen(html){
+  return callout('use', 'When should I use this?', html);
+}
+function table(headers, rows){
+  var h = '<tr>' + headers.map(function(x){ return '<th>' + x + '</th>'; }).join('') + '</tr>';
+  var b = rows.map(function(r){
+    return '<tr>' + r.map(function(cell){
+      if(cell && typeof cell === 'object'){
+        return '<td class="big-o ' + cell.cls + '">' + cell.v + '</td>';
+      }
+      return '<td>' + cell + '</td>';
+    }).join('') + '</tr>';
+  }).join('');
+  return '<div class="twrap"><table class="dtable">' + h + b + '</table></div>';
+}
+function og(v){ return {v:v, cls:'g'}; }   // good (O(1)/O(log n))
+function om(v){ return {v:v, cls:'m'}; }   // medium
+function ob(v){ return {v:v, cls:'b'}; }   // bad-ish (O(n))
+
+var quizCounter = 0;
+function quiz(question, options, correctIndex, explain){
+  quizCounter++;
+  var id = 'quiz' + quizCounter;
+  var opts = options.map(function(opt, i){
+    return '<button class="quiz-opt" data-quiz="' + id + '" data-idx="' + i + '" data-correct="' + (i===correctIndex?'1':'0') + '">' + opt + '</button>';
+  }).join('');
+  return '<div class="quiz" id="' + id + '">' +
+    '<div class="quiz-head"><span class="qi">Quick check</span></div>' +
+    '<h4>' + question + '</h4>' +
+    '<div class="quiz-opts">' + opts + '</div>' +
+    '<div class="quiz-feedback" data-feedback="' + id + '">' + explain + '</div>' +
+  '</div>';
+}
+
+/* ============================================================
+   HIERARCHY DIAGRAM RENDERER (reused for the framework diagram)
+   ============================================================ */
+function renderTree(hostEl, svgEl, data){
+  var NS = 'http://www.w3.org/2000/svg';
+  var leafCounter = 0, maxDepth = 0;
+  function assign(node, depth){
+    node.depth = depth;
+    if(depth > maxDepth) maxDepth = depth;
+    if(!node.children || !node.children.length){ node.x = leafCounter; leafCounter++; }
+    else {
+      node.children.forEach(function(c){ assign(c, depth+1); });
+      node.x = node.children.reduce(function(a,c){ return a+c.x; }, 0) / node.children.length;
+    }
+  }
+  assign(data, 0);
+  var totalLeaves = Math.max(leafCounter, 1);
+  function xPct(x){ return 6 + (x+0.5)/totalLeaves*88; }
+  function yPct(d){ return maxDepth<=0 ? 50 : 10 + (d/maxDepth)*80; }
+
+  svgEl.setAttribute('viewBox','0 0 100 100');
+  svgEl.setAttribute('preserveAspectRatio','none');
+  svgEl.innerHTML = '';
+  function drawEdges(node){
+    if(!node.children) return;
+    node.children.forEach(function(c){
+      var line = document.createElementNS(NS,'line');
+      line.setAttribute('x1', xPct(node.x)); line.setAttribute('y1', yPct(node.depth));
+      line.setAttribute('x2', xPct(c.x));    line.setAttribute('y2', yPct(c.depth));
+      line.setAttribute('class', 'dline' + (c.relation === 'implements' ? ' dashed' : ''));
+      svgEl.appendChild(line);
+      drawEdges(c);
+    });
+  }
+  drawEdges(data);
+  hostEl.querySelectorAll('.dnode').forEach(function(n){ n.remove(); });
+  function placeNodes(node){
+    var d = el('div', 'dnode ' + (node.type === 'iface' ? 'iface' : 'cls'), node.name);
+    d.style.left = xPct(node.x) + '%';
+    d.style.top = yPct(node.depth) + '%';
+    hostEl.appendChild(d);
+    if(node.children) node.children.forEach(placeNodes);
+  }
+  placeNodes(data);
+}
+
+window.__jc_helpers = {
+  el: el, escapeHtml: escapeHtml, stripHtml: stripHtml, highlightJava: highlightJava,
+  code: code, output: output, callout: callout, useWhen: useWhen, table: table,
+  og: og, om: om, ob: ob, quiz: quiz, renderTree: renderTree
+};
+
+})();
+
+
+(function(){
+"use strict";
+var H = window.__jc_helpers;
+var code = H.code, output = H.output, callout = H.callout, useWhen = H.useWhen, table = H.table;
+var og = H.og, om = H.om, ob = H.ob, quiz = H.quiz;
+
+window.__jc_topics = window.__jc_topics || [];
+var T = window.__jc_topics;
+
+/* ================= INTRODUCTION ================= */
+T.push({
+  id:'intro', group:'Getting Started', title:'Introduction to Java Collections', tag:null,
+  dek:'What the Collections Framework is, and the problem it solves before you touch a single class.',
+  body:
+    '<p>Before <code>java.util</code> existed, storing a group of objects in Java meant either using a raw array (fixed size, no built-in search or sort) or ad-hoc classes like the early <code>Vector</code> and <code>Hashtable</code> that didn\'t share a common design. Every team ended up writing its own "list of things" logic, incompatible with everyone else\'s.</p>' +
+    '<p>The <strong>Java Collections Framework</strong>, introduced in Java 1.2, fixed that by giving every "group of objects" a shared set of <strong>interfaces</strong> — <code>Collection</code>, <code>List</code>, <code>Set</code>, <code>Queue</code>, <code>Map</code> — and multiple <strong>implementations</strong> of each, optimized for different situations. Learn the interfaces once, and you can swap implementations later without rewriting the code that uses them.</p>' +
+    '<h2>Why a framework, not just classes</h2>' +
+    '<p>Three things make it a <em>framework</em> rather than a pile of unrelated classes:</p>' +
+    '<ul>' +
+      '<li><strong>A common contract.</strong> Any method that accepts a <code>List&lt;String&gt;</code> works identically whether you pass it an <code>ArrayList</code> or a <code>LinkedList</code> — the caller only needs to know the interface.</li>' +
+      '<li><strong>Interchangeable implementations.</strong> Each interface has implementations with different internal data structures (array, linked nodes, hash table, balanced tree), so you pick based on the operations you\'ll do most.</li>' +
+      '<li><strong>Shared algorithms.</strong> Utility classes like <code>Collections</code> and <code>Arrays</code> provide sorting, searching, and shuffling that work on <em>any</em> implementation of the relevant interface.</li>' +
+    '</ul>' +
+    '<h2>A first look</h2>' +
+    '<p>Here\'s the same idea — "a group of names" — stored three different ways. Notice the variable type is always the <em>interface</em>, not the concrete class. That\'s the single habit that makes the rest of this framework click.</p>' +
+    code(
+'List<String> names = new ArrayList<>();\n' +
+'names.add("Ada");\n' +
+'names.add("Grace");\n' +
+'names.add("Ada");            // duplicates are fine in a List\n' +
+'System.out.println(names);\n' +
+'\n' +
+'Set<String> uniqueNames = new HashSet<>(names);\n' +
+'System.out.println(uniqueNames.size()); // duplicate collapsed\n' +
+'\n' +
+'Map<String, Integer> ageByName = new HashMap<>();\n' +
+'ageByName.put("Ada", 36);\n' +
+'ageByName.put("Grace", 85);\n' +
+'System.out.println(ageByName.get("Ada"));'
+    ) +
+    output('[Ada, Grace, Ada]\n2\n36') +
+    callout('info', 'The habit to build now', 'Always declare variables by their <strong>interface</strong> type (<code>List&lt;String&gt; names</code>), and only mention the concrete class once, at construction (<code>new ArrayList&lt;&gt;()</code>). It keeps your code free to change implementations later.') +
+    '<h2>What you\'ll cover</h2>' +
+    '<p>This reference walks the framework the way you\'d actually learn it: the shared interfaces first, then each family of implementations (List, Set, Queue/Deque, Map) with runnable examples, a "when to use this" note for every class, then the supporting cast — Comparable/Comparator, iterators, the <code>Collections</code> utility class — and finally a complexity cheat-sheet and interview questions to test yourself against.</p>'
+});
+
+/* ================= HIERARCHY ================= */
+T.push({
+  id:'hierarchy', group:'Getting Started', title:'Collection Framework Hierarchy', tag:null,
+  dek:'One diagram that explains almost every naming decision you\'ll see in java.util.',
+  body:
+    '<p>Every class below fits into one shape. <strong>Interfaces</strong> (shown in purple) declare a contract; <strong>classes</strong> (shown in blue) implement or extend that contract with an actual data structure. A solid line means <em>extends</em> (interface-to-interface, or class-to-class); a dashed line means <em>implements</em> (a class fulfilling an interface).</p>' +
+    '<div class="diagram-wrap"><div class="dtree" id="hierDiagram" style="height:330px;"><svg id="hierDiagramSvg"></svg></div>' +
+      '<div class="dlegend">' +
+        '<span><i class="sw iface"></i> interface</span>' +
+        '<span><i class="sw cls"></i> class</span>' +
+        '<span><i class="ln"></i> extends</span>' +
+        '<span><i class="ln dashed"></i> implements</span>' +
+      '</div>' +
+    '</div>' +
+    callout('warn', 'The one exception', '<code>Map</code> is deliberately <strong>not</strong> part of this tree. A <code>Collection</code> holds single elements; a <code>Map</code> holds key–value pairs, which is a different enough contract that the framework designers gave it its own interface, separate from <code>Iterable</code>. You\'ll see its (very similar) sub-hierarchy on its own page.') +
+    '<h2>Reading the diagram</h2>' +
+    '<ul>' +
+      '<li><strong>Iterable</strong> is the root — anything Iterable can be used in a for-each loop.</li>' +
+      '<li><strong>Collection</strong> extends Iterable and adds the general-purpose methods every group of elements needs: <code>add</code>, <code>remove</code>, <code>size</code>, <code>contains</code>.</li>' +
+      '<li><strong>List</strong>, <strong>Queue</strong>, and <strong>Set</strong> each extend Collection, specializing it: ordered &amp; indexed, end-accessed, and duplicate-free, respectively.</li>' +
+      '<li><strong>Deque</strong> extends Queue, opening up both ends instead of one.</li>' +
+      '<li><strong>SortedSet</strong> extends Set, adding the guarantee that iteration order = sorted order.</li>' +
+    '</ul>' +
+    '<p>One class can implement more than one interface — <code>LinkedList</code> implements both <code>List</code> and <code>Deque</code>, which is why it shows up in two families later in this guide.</p>'
+});
+
+/* ================= CORE INTERFACES ================= */
+T.push({
+  id:'core-interfaces', group:'Getting Started', title:'Iterable, Collection, List, Set, Queue, Map', tag:null,
+  dek:'The six contracts that every class in this guide fulfills. Read this once — everything else is a variation.',
+  body:
+    '<h2>Iterable&lt;T&gt;</h2>' +
+    '<p>The simplest possible contract: "you can walk through me, one element at a time." Implementing <code>Iterable</code> is what makes the for-each loop work.</p>' +
+    code(
+'public interface Iterable<T> {\n' +
+'    Iterator<T> iterator();\n' +
+'}'
+    ) +
+    '<h2>Collection&lt;E&gt;</h2>' +
+    '<p>Adds the general vocabulary every group of elements needs, regardless of ordering rules: <code>add</code>, <code>remove</code>, <code>contains</code>, <code>size</code>, <code>isEmpty</code>, <code>clear</code>, <code>addAll</code>, <code>stream</code>. <code>List</code>, <code>Set</code>, and <code>Queue</code> all inherit this vocabulary and then add their own rules on top.</p>' +
+    '<h2>List&lt;E&gt;</h2>' +
+    '<p><strong>Ordered and indexed.</strong> Elements keep the position you inserted them at, duplicates are allowed, and you can fetch or replace any element by its integer index with <code>get(i)</code> / <code>set(i, x)</code>.</p>' +
+    '<h2>Set&lt;E&gt;</h2>' +
+    '<p><strong>No duplicates.</strong> Calling <code>add()</code> with an element that\'s already present (by <code>equals()</code>) does nothing and returns <code>false</code>. Depending on the implementation you also get sorted order or insertion order for free.</p>' +
+    '<h2>Queue&lt;E&gt; and Deque&lt;E&gt;</h2>' +
+    '<p><strong>Accessed by end, not by index.</strong> A <code>Queue</code> models first-in-first-out access with <code>offer</code>/<code>poll</code>/<code>peek</code>. A <code>Deque</code> ("double-ended queue") opens up both ends, so it can act as a queue, a stack, or both.</p>' +
+    '<h2>Map&lt;K,V&gt;</h2>' +
+    '<p><strong>Key → value pairs.</strong> Not a <code>Collection</code> at all, but it exposes three collection-shaped, live views onto itself: <code>keySet()</code> (a <code>Set&lt;K&gt;</code>), <code>values()</code> (a <code>Collection&lt;V&gt;</code>), and <code>entrySet()</code> (a <code>Set&lt;Map.Entry&lt;K,V&gt;&gt;</code>).</p>' +
+    code(
+'Map<String, Integer> scores = new HashMap<>();\n' +
+'scores.put("Ana", 90);\n' +
+'scores.put("Kai", 78);\n' +
+'\n' +
+'for (Map.Entry<String, Integer> entry : scores.entrySet()) {\n' +
+'    System.out.println(entry.getKey() + " -> " + entry.getValue());\n' +
+'}'
+    ) +
+    output('Ana -> 90\nKai -> 78') +
+    table(['Interface', 'Duplicates?', 'Ordered?', 'Accessed by'],
+      [
+        ['List', 'Yes', 'Insertion order', 'Index (int)'],
+        ['Set', 'No', 'Depends on impl.', 'The element itself'],
+        ['Queue / Deque', 'Yes', 'Arrival order (or priority)', 'One or both ends'],
+        ['Map', 'Keys: no · Values: yes', 'Depends on impl.', 'Key']
+      ]
+    ) +
+    quiz(
+      'Which interface would you reach for to store a shopping cart where the same item can be added twice and order matters?',
+      ['Set', 'List', 'Map', 'Deque only'],
+      1,
+      '<strong>Correct answer: List.</strong> A shopping cart needs duplicates (two of the same item) and needs to remember the order items were added — exactly List\'s contract.'
+    )
+});
+
+/* ================= ARRAYLIST ================= */
+T.push({
+  id:'arraylist', group:'List Implementations', title:'ArrayList', tag:'cls',
+  dek:'A resizable array. The default List for almost everything.',
+  body:
+    '<p><code>ArrayList</code> stores its elements in a plain array behind the scenes. When that array fills up, Java allocates a bigger one (roughly 1.5× the size) and copies every element across — you never see this happen, but it\'s why occasional <code>add()</code> calls cost more than others.</p>' +
+    code(
+'List<String> fruits = new ArrayList<>();\n' +
+'fruits.add("apple");\n' +
+'fruits.add("banana");\n' +
+'fruits.add(1, "cherry");   // insert at index 1\n' +
+'System.out.println(fruits);\n' +
+'System.out.println(fruits.get(0));   // direct index access\n' +
+'fruits.remove("banana");\n' +
+'System.out.println(fruits);'
+    ) +
+    output('[apple, cherry, banana]\napple\n[apple, cherry]') +
+    '<h2>Why get() is fast and add(i, x) is slow</h2>' +
+    '<p>Because the backing store is a contiguous array, <code>get(i)</code> is just <code>array[i]</code> — a direct memory lookup, O(1), regardless of list size. But <code>add(i, x)</code> or <code>remove(i)</code> in the middle has to shift every following element over by one slot, which is O(n).</p>' +
+    table(['Operation', 'Complexity', 'Why'],
+      [
+        ['get(i) / set(i, x)', og('O(1)'), 'Direct array index'],
+        ['add(x) at the end', og('O(1) amortized'), 'Occasional resize spreads the cost'],
+        ['add(i, x) / remove(i)', ob('O(n)'), 'Every following element shifts'],
+        ['contains(x)', ob('O(n)'), 'Linear scan, no hashing']
+      ]
+    ) +
+    useWhen('<p>Your access pattern is mostly <strong>reading by index</strong> or appending to the end — which is the majority of real-world lists. Use <code>ArrayList</code> unless you have a specific reason (frequent middle insertions, need both-end access) to reach for something else.</p>') +
+    callout('warn', 'A common trap', 'Modifying a list while iterating it with a for-each loop — e.g. calling <code>fruits.remove(x)</code> inside <code>for (String f : fruits)</code> — throws <code>ConcurrentModificationException</code>. See the Iterator page for the safe way to remove during iteration.')
+});
+
+/* ================= LINKEDLIST ================= */
+T.push({
+  id:'linkedlist', group:'List Implementations', title:'LinkedList', tag:'cls',
+  dek:'A doubly-linked chain of nodes. Implements both List and Deque.',
+  body:
+    '<p>Instead of one contiguous array, <code>LinkedList</code> stores each element in its own node, holding references to the <em>previous</em> and <em>next</em> nodes. There\'s no resizing to worry about, but reaching an arbitrary index means walking the chain node by node.</p>' +
+    code(
+'LinkedList<String> queue = new LinkedList<>();\n' +
+'queue.addLast("first in line");\n' +
+'queue.addLast("second in line");\n' +
+'queue.addFirst("VIP — goes to the front");\n' +
+'System.out.println(queue);\n' +
+'System.out.println(queue.removeFirst());'
+    ) +
+    output('[VIP — goes to the front, first in line, second in line]\nVIP — goes to the front') +
+    table(['Operation', 'Complexity', 'Why'],
+      [
+        ['addFirst / addLast / removeFirst / removeLast', og('O(1)'), 'No shifting — just re-link a couple of pointers'],
+        ['get(i)', ob('O(n)'), 'Must walk the chain from whichever end is closer'],
+        ['add(i, x) once you\'re there', og('O(1)'), 'Splicing a node in is cheap — finding the spot is not']
+      ]
+    ) +
+    useWhen('<p>You\'re doing lots of insertions/removals at the <strong>ends</strong> (which is exactly what <code>Deque</code> operations are), and rarely need to jump to an arbitrary index. In modern code, <code>ArrayDeque</code> usually beats <code>LinkedList</code> for pure queue/stack use — reach for <code>LinkedList</code> when you specifically need <em>both</em> List behavior (indexed access sometimes) <em>and</em> Deque behavior in the same object.</p>') +
+    callout('info', 'Memory cost', 'Each element needs a wrapper node with two extra object references (prev/next), which is meaningfully more memory per element than <code>ArrayList</code>\'s packed array.')
+});
+
+/* ================= VECTOR ================= */
+T.push({
+  id:'vector', group:'List Implementations', title:'Vector', tag:'legacy',
+  dek:'A synchronized ArrayList from Java 1.0 — legacy, rarely the right choice today.',
+  body:
+    '<p><code>Vector</code> predates the Collections Framework entirely (Java 1.0, 1996) and was retrofitted to implement <code>List</code> when the framework arrived in 1.2. Structurally it\'s almost identical to <code>ArrayList</code> — a resizable array — with one difference: <strong>every method is <code>synchronized</code></strong>, meaning only one thread can call a method on it at a time.</p>' +
+    code(
+'Vector<Integer> v = new Vector<>();\n' +
+'v.add(10);\n' +
+'v.add(20);\n' +
+'System.out.println(v);\n' +
+'System.out.println(v.elementAt(0)); // legacy-style accessor, still supported'
+    ) +
+    output('[10, 20]\n10') +
+    callout('avoid', 'Why it\'s rarely used now', 'Synchronizing <em>every single method call</em> — even in single-threaded code, or when you only need one operation protected — adds overhead for no benefit. Modern code either doesn\'t need thread safety at all (use <code>ArrayList</code>) or needs it done properly (use <code>Collections.synchronizedList()</code> or, better, a <code>java.util.concurrent</code> class).') +
+    useWhen('<p>Honestly — almost never in new code. You\'ll mostly encounter <code>Vector</code> reading older Java codebases (pre-2004) or APIs that haven\'t been modernized. If a legacy API hands you a <code>Vector</code>, you can generally treat it just like a <code>List</code>.</p>')
+});
+
+/* ================= STACK ================= */
+T.push({
+  id:'stack', group:'List Implementations', title:'Stack', tag:'legacy',
+  dek:'A last-in-first-out structure — bolted onto Vector, superseded by Deque.',
+  body:
+    '<p><code>Stack</code> extends <code>Vector</code> and adds the classic stack operations: <code>push</code>, <code>pop</code>, <code>peek</code>. Because it inherits from <code>Vector</code>, it also inherits <code>Vector</code>\'s synchronization overhead and, more awkwardly, every <em>List</em> method too — so nothing actually stops you from calling <code>stack.add(0, x)</code> and breaking the LIFO discipline you were relying on.</p>' +
+    code(
+'Stack<String> undoHistory = new Stack<>();\n' +
+'undoHistory.push("type \\"hello\\"");\n' +
+'undoHistory.push("delete word");\n' +
+'undoHistory.push("bold text");\n' +
+'System.out.println(undoHistory.pop());  // undo the most recent action\n' +
+'System.out.println(undoHistory.peek()); // look at next undo without removing it'
+    ) +
+    output('bold text\ndelete word') +
+    callout('warn', 'Prefer ArrayDeque', 'The official Java documentation itself recommends <code>Deque</code> (backed by <code>ArrayDeque</code>) over <code>Stack</code> for LIFO behavior: <code>deque.push(x)</code> / <code>deque.pop()</code> give you the same operations without <code>Vector</code>\'s synchronization cost or its list-mutation loopholes.') +
+    useWhen('<p>Reading legacy code, or a codebase that already standardized on it. For new code, use <code>Deque&lt;T&gt; stack = new ArrayDeque&lt;&gt;();</code> instead.</p>') +
+
+    quiz(
+      'Why is Deque generally preferred over Stack for LIFO behavior in modern Java?',
+      [
+        'Stack cannot store null values',
+        'Stack inherits Vector\'s synchronization overhead and full List API, which can break LIFO discipline',
+        'Deque is the only interface that supports push() and pop()',
+        'Stack has a smaller maximum capacity'
+      ],
+      1,
+      '<strong>Correct answer: the second option.</strong> Stack extends Vector, so every operation is synchronized even when you don\'t need thread safety, and because it\'s still a full List, nothing stops code from inserting or removing at arbitrary positions and silently breaking LIFO order.'
+    )
+});
+
+})();
+
+
+(function(){
+"use strict";
+var H = window.__jc_helpers;
+var code = H.code, output = H.output, callout = H.callout, useWhen = H.useWhen, table = H.table;
+var og = H.og, om = H.om, ob = H.ob, quiz = H.quiz;
+var T = window.__jc_topics;
+
+/* ================= HASHSET ================= */
+T.push({
+  id:'hashset', group:'Set Implementations', title:'HashSet', tag:'cls',
+  dek:'No duplicates, no guaranteed order, O(1) average lookups via hashing.',
+  body:
+    '<p><code>HashSet</code> is, internally, a <code>HashMap</code> where every element you add becomes a key mapped to a shared dummy value. Adding an element computes its <code>hashCode()</code>, compresses that into a bucket index, and checks that bucket for an equal element — so checking for a duplicate never requires scanning the whole set.</p>' +
+    code(
+'Set<String> tags = new HashSet<>();\n' +
+'tags.add("java");\n' +
+'tags.add("collections");\n' +
+'boolean added = tags.add("java");   // already present\n' +
+'System.out.println(added);\n' +
+'System.out.println(tags.size());\n' +
+'System.out.println(tags.contains("java"));'
+    ) +
+    output('false\n2\ntrue') +
+    callout('warn', 'Never rely on iteration order', 'The order you get back from a for-each loop over a <code>HashSet</code> depends on the hash values and current bucket layout — it can even change after resizing. If you need predictable order, use <code>LinkedHashSet</code> or <code>TreeSet</code> instead.') +
+    '<h2>hashCode() and equals() must agree</h2>' +
+    '<p><code>HashSet</code> (and <code>HashMap</code>) only work correctly if a class\'s <code>equals()</code> and <code>hashCode()</code> are consistent: two objects considered equal <em>must</em> return the same hash code. If you override one, override both — otherwise duplicates can silently slip in.</p>' +
+    code(
+'class Point {\n' +
+'    int x, y;\n' +
+'    Point(int x, int y) { this.x = x; this.y = y; }\n' +
+'\n' +
+'    @Override\n' +
+'    public boolean equals(Object o) {\n' +
+'        if (!(o instanceof Point)) return false;\n' +
+'        Point p = (Point) o;\n' +
+'        return x == p.x && y == p.y;\n' +
+'    }\n' +
+'\n' +
+'    @Override\n' +
+'    public int hashCode() {\n' +
+'        return Objects.hash(x, y);\n' +
+'    }\n' +
+'}'
+    ) +
+    table(['Operation', 'Complexity'],
+      [['add(x) / remove(x) / contains(x)', og('O(1) average')], ['worst case (many collisions)', om('O(log n)')]]
+    ) +
+    callout('info', 'Java 8+ detail', 'If a single bucket\'s collision chain grows past 8 entries (and the table is large enough), that bucket converts from a linked list into a small red-black tree — turning a pathological O(n) bucket scan into O(log n).') +
+    useWhen('<p>You need fast membership checks and duplicate rejection, and you don\'t care about iteration order at all. It\'s the fastest general-purpose Set — the default choice unless order matters.</p>')
+});
+
+/* ================= LINKEDHASHSET ================= */
+T.push({
+  id:'linkedhashset', group:'Set Implementations', title:'LinkedHashSet', tag:'cls',
+  dek:'HashSet\'s speed, plus a predictable insertion-order iteration.',
+  body:
+    '<p><code>LinkedHashSet</code> extends <code>HashSet</code> and adds a doubly-linked list threading through every entry in the order it was inserted. Lookups are still O(1) average via hashing — the linked list only affects iteration order, not search speed.</p>' +
+    code(
+'Set<String> visited = new LinkedHashSet<>();\n' +
+'visited.add("home");\n' +
+'visited.add("products");\n' +
+'visited.add("cart");\n' +
+'visited.add("home");           // duplicate, ignored — order unchanged\n' +
+'System.out.println(visited);'
+    ) +
+    output('[home, products, cart]') +
+    useWhen('<p>You need Set semantics (uniqueness, fast lookup) <strong>and</strong> a reliable, repeatable iteration order — for example, de-duplicating a list of page visits while preserving the order they happened, or building a "recently used, no repeats" collection.</p>') +
+    callout('info', 'Cost of the guarantee', 'A little more memory per entry than plain <code>HashSet</code>, for the two extra pointers each entry needs to stay linked in order.')
+});
+
+/* ================= TREESET ================= */
+T.push({
+  id:'treeset', group:'Set Implementations', title:'TreeSet', tag:'cls',
+  dek:'A self-balancing binary search tree that keeps elements in sorted order.',
+  body:
+    '<p><code>TreeSet</code> is backed by a red-black tree (via <code>TreeMap</code> internally) and always keeps its elements in sorted order — either their <strong>natural order</strong> (via <code>Comparable</code>) or a <strong>custom order</strong> you supply with a <code>Comparator</code>. That guarantee costs O(log n) per operation instead of HashSet\'s O(1), and it implements the <code>SortedSet</code> interface, which adds range operations.</p>' +
+    code(
+'TreeSet<Integer> scores = new TreeSet<>();\n' +
+'scores.add(72);\n' +
+'scores.add(15);\n' +
+'scores.add(93);\n' +
+'scores.add(41);\n' +
+'System.out.println(scores);          // always sorted\n' +
+'System.out.println(scores.first());  // smallest\n' +
+'System.out.println(scores.last());   // largest\n' +
+'System.out.println(scores.higher(41)); // smallest element > 41\n' +
+'System.out.println(scores.headSet(50)); // everything < 50'
+    ) +
+    output('[15, 41, 72, 93]\n15\n93\n72\n[15, 41]') +
+    table(['Operation', 'Complexity'],
+      [['add(x) / remove(x) / contains(x)', om('O(log n)')], ['first() / last()', om('O(log n)')], ['iteration (in order)', ob('O(n)')]]
+    ) +
+    useWhen('<p>You need a Set that stays sorted at all times, or you want the range-query methods (<code>headSet</code>, <code>tailSet</code>, <code>subSet</code>, <code>ceiling</code>, <code>floor</code>). If you just need <em>a</em> stable order and don\'t need sorting specifically, <code>LinkedHashSet</code> is faster.</p>') +
+
+    '<h2>The Set family, side by side</h2>' +
+    table(['', 'Order', 'Lookup', 'Add/remove', 'Backed by'],
+      [
+        ['HashSet', 'None', og('O(1) avg'), og('O(1) avg'), 'Hash table'],
+        ['LinkedHashSet', 'Insertion order', og('O(1) avg'), og('O(1) avg'), 'Hash table + linked list'],
+        ['TreeSet', 'Sorted order', om('O(log n)'), om('O(log n)'), 'Red-black tree']
+      ]
+    ) +
+    quiz(
+      'You need to store a leaderboard of unique player scores that\'s always ready to report the top score instantly. Which Set fits best?',
+      ['HashSet — fastest lookups', 'LinkedHashSet — preserves insertion order', 'TreeSet — keeps elements sorted', 'Any of them work identically'],
+      2,
+      '<strong>Correct answer: TreeSet.</strong> Only TreeSet keeps elements continuously sorted, so <code>last()</code> (or <code>first()</code>, depending on ordering) gives you the top score in O(log n) without a manual scan — HashSet and LinkedHashSet have no idea which element is "highest."'
+    )
+});
+
+})();
+
+
+(function(){
+"use strict";
+var H = window.__jc_helpers;
+var code = H.code, output = H.output, callout = H.callout, useWhen = H.useWhen, table = H.table;
+var og = H.og, om = H.om, ob = H.ob, quiz = H.quiz;
+var T = window.__jc_topics;
+
+/* ================= PRIORITYQUEUE ================= */
+T.push({
+  id:'priorityqueue', group:'Queue & Deque', title:'PriorityQueue', tag:'cls',
+  dek:'Not FIFO at all — the smallest (or highest-priority) element always comes out first.',
+  body:
+    '<p><code>PriorityQueue</code> is a binary min-heap: a compact array interpreted as a binary tree, where every parent is smaller than (or equal to) its children. That shape guarantees the smallest element is always at the root — accessible in O(1) — while insert and remove cost O(log n) to restore the heap property.</p>' +
+    code(
+'PriorityQueue<Integer> pq = new PriorityQueue<>();\n' +
+'pq.offer(40);\n' +
+'pq.offer(10);\n' +
+'pq.offer(25);\n' +
+'System.out.println(pq.peek());  // smallest, without removing\n' +
+'while (!pq.isEmpty()) {\n' +
+'    System.out.println(pq.poll()); // always removes the current smallest\n' +
+'}'
+    ) +
+    output('10\n10\n25\n40') +
+    '<p>By default it orders by natural order (smallest first). Pass a <code>Comparator</code> to flip that, or to order custom objects:</p>' +
+    code(
+'PriorityQueue<String> byLength =\n' +
+'    new PriorityQueue<>(Comparator.comparingInt(String::length));\n' +
+'byLength.offer("banana");\n' +
+'byLength.offer("kiwi");\n' +
+'byLength.offer("fig");\n' +
+'System.out.println(byLength.poll()); // shortest string first'
+    ) +
+    output('fig') +
+    callout('warn', 'Iteration order is not sorted order', 'Looping over a <code>PriorityQueue</code> with a for-each gives you the internal array layout, <strong>not</strong> ascending order. If you need the elements in order, keep calling <code>poll()</code> instead.') +
+    table(['Operation', 'Complexity'],
+      [['peek()', og('O(1)')], ['offer(x) / poll()', om('O(log n)')], ['contains(x)', ob('O(n)')]]
+    ) +
+    useWhen('<p>You repeatedly need "give me the smallest/highest priority item right now" — task schedulers, Dijkstra\'s algorithm, merge-k-sorted-lists, event simulation. Anywhere the *order you process things in* matters more than the order you added them.</p>')
+});
+
+/* ================= ARRAYDEQUE ================= */
+T.push({
+  id:'arraydeque', group:'Queue & Deque', title:'ArrayDeque', tag:'cls',
+  dek:'A resizable circular array — the modern default for both stacks and queues.',
+  body:
+    '<p><code>ArrayDeque</code> stores elements in an array used as a ring buffer: a "front" and "back" index that wrap around, so pushing or popping <strong>either end</strong> is O(1) amortized without shifting any elements. It has less memory overhead per element than <code>LinkedList</code> and, per the JDK docs, is likely faster for both stack and queue use than <code>Stack</code>/<code>LinkedList</code>.</p>' +
+    '<h2>As a queue (FIFO)</h2>' +
+    code(
+'Deque<String> printQueue = new ArrayDeque<>();\n' +
+'printQueue.offer("doc1.pdf");\n' +
+'printQueue.offer("doc2.pdf");\n' +
+'System.out.println(printQueue.poll()); // first one in, first one out'
+    ) +
+    output('doc1.pdf') +
+    '<h2>As a stack (LIFO)</h2>' +
+    code(
+'Deque<String> undo = new ArrayDeque<>();\n' +
+'undo.push("open file");\n' +
+'undo.push("edit text");\n' +
+'System.out.println(undo.pop());  // most recent action first'
+    ) +
+    output('edit text') +
+    table(['Operation', 'Complexity'],
+      [['addFirst / addLast / pollFirst / pollLast', og('O(1) amortized')], ['get by index', ob('not supported — this isn\'t a List')]]
+    ) +
+    useWhen('<p>Basically anytime you need a stack or a queue and don\'t need indexed access. It\'s the recommended replacement for both legacy <code>Stack</code> and, for most queue/stack use cases, <code>LinkedList</code>.</p>') +
+
+    '<h2>Queue &amp; Deque, side by side</h2>' +
+    table(['', 'Order', 'Ends usable', 'Backed by'],
+      [
+        ['ArrayDeque', 'Insertion (either end)', 'Both', 'Circular array'],
+        ['LinkedList (as Deque)', 'Insertion (either end)', 'Both', 'Linked nodes'],
+        ['PriorityQueue', 'By priority, not insertion', 'One (root only)', 'Binary heap']
+      ]
+    ) +
+    quiz(
+      'You\'re building an "undo" feature where the most recent action should always be undone first. Which structure and method pair fits best?',
+      ['ArrayDeque, using offer()/poll()', 'ArrayDeque, using push()/pop()', 'PriorityQueue, using offer()/poll()', 'TreeSet, using first()'],
+      1,
+      '<strong>Correct answer: ArrayDeque with push()/pop().</strong> "Most recent first" is LIFO — exactly what push/pop give you on a Deque. offer()/poll() would give FIFO order instead (oldest action undone first), and neither PriorityQueue nor TreeSet track insertion order at all.'
+    )
+});
+
+})();
+
+
+(function(){
+"use strict";
+var H = window.__jc_helpers;
+var code = H.code, output = H.output, callout = H.callout, useWhen = H.useWhen, table = H.table;
+var og = H.og, om = H.om, ob = H.ob, quiz = H.quiz;
+var T = window.__jc_topics;
+
+/* ================= HASHMAP ================= */
+T.push({
+  id:'hashmap', group:'Map Implementations', title:'HashMap', tag:'cls',
+  dek:'Key → value pairs in a hash table. The default Map for almost everything.',
+  body:
+    '<p><code>HashMap</code> hashes each key to a bucket index, exactly like <code>HashSet</code> (which is literally implemented on top of a <code>HashMap</code>). On collision — two keys hashing to the same bucket — entries chain together, and Java 8+ treeifies long chains (8+) into a small red-black tree for better worst-case behavior.</p>' +
+    code(
+'Map<String, Integer> inventory = new HashMap<>();\n' +
+'inventory.put("apples", 50);\n' +
+'inventory.put("bananas", 30);\n' +
+'inventory.put("apples", 45);       // overwrites the previous value\n' +
+'System.out.println(inventory.get("apples"));\n' +
+'System.out.println(inventory.getOrDefault("kiwi", 0));\n' +
+'inventory.merge("bananas", 5, Integer::sum);  // bananas += 5\n' +
+'System.out.println(inventory.get("bananas"));'
+    ) +
+    output('45\n0\n35') +
+    table(['Operation', 'Complexity'],
+      [['get(k) / put(k,v) / remove(k)', og('O(1) average')], ['worst case (heavy collisions)', om('O(log n)')]]
+    ) +
+    useWhen('<p>You need to associate keys with values and look them up fast, with no requirement on iteration order. The default Map choice for caches, counters, indexes, lookup tables — most of the time you reach for a Map at all.</p>') +
+    callout('warn', 'One null key is allowed', '<code>HashMap</code> permits exactly one <code>null</code> key and any number of <code>null</code> values. Its legacy cousin <code>Hashtable</code> (below) allows neither — that difference alone breaks code that assumes the two are interchangeable.')
+});
+
+/* ================= LINKEDHASHMAP ================= */
+T.push({
+  id:'linkedhashmap', group:'Map Implementations', title:'LinkedHashMap', tag:'cls',
+  dek:'HashMap plus a predictable iteration order — insertion order, or optionally access order.',
+  body:
+    '<p>Like <code>LinkedHashSet</code> is to <code>HashSet</code>, <code>LinkedHashMap</code> extends <code>HashMap</code> and threads a doubly-linked list through the entries to remember order. By default that\'s insertion order, but it has a special constructor flag for <strong>access order</strong> — every <code>get()</code> moves an entry to the "most recently used" end, which is the standard foundation for an LRU cache.</p>' +
+    code(
+'Map<String, String> capitals = new LinkedHashMap<>();\n' +
+'capitals.put("Japan", "Tokyo");\n' +
+'capitals.put("France", "Paris");\n' +
+'capitals.put("Kenya", "Nairobi");\n' +
+'System.out.println(capitals);   // prints in insertion order'
+    ) +
+    output('{Japan=Tokyo, France=Paris, Kenya=Nairobi}') +
+    '<h2>Building an LRU cache</h2>' +
+    code(
+'int maxEntries = 3;\n' +
+'Map<Integer, String> cache = new LinkedHashMap<>(16, 0.75f, true) {\n' +
+'    protected boolean removeEldestEntry(Map.Entry<Integer, String> eldest) {\n' +
+'        return size() > maxEntries;   // auto-evict the least recently used\n' +
+'    }\n' +
+'};'
+    ) +
+    useWhen('<p>You want Map performance with predictable iteration order (config files, JSON-like structures where key order should round-trip), or you\'re implementing a bounded cache with least-recently-used eviction.</p>')
+});
+
+/* ================= TREEMAP ================= */
+T.push({
+  id:'treemap', group:'Map Implementations', title:'TreeMap', tag:'cls',
+  dek:'A red-black tree keeping entries sorted by key. Implements SortedMap / NavigableMap.',
+  body:
+    '<p><code>TreeMap</code> is the Map equivalent of <code>TreeSet</code> — in fact <code>TreeSet</code> is built on top of it. Keys are kept in sorted order (natural order, or a supplied <code>Comparator</code>), giving you O(log n) operations plus range and navigation queries.</p>' +
+    code(
+'TreeMap<String, Integer> prices = new TreeMap<>();\n' +
+'prices.put("banana", 2);\n' +
+'prices.put("apple", 3);\n' +
+'prices.put("cherry", 5);\n' +
+'System.out.println(prices);            // sorted by key\n' +
+'System.out.println(prices.firstKey()); // alphabetically first\n' +
+'System.out.println(prices.ceilingKey("b")); // smallest key >= "b"'
+    ) +
+    output('{apple=3, banana=2, cherry=5}\napple\nbanana') +
+    table(['Operation', 'Complexity'],
+      [['get(k) / put(k,v) / remove(k)', om('O(log n)')], ['firstKey() / lastKey()', om('O(log n)')]]
+    ) +
+    useWhen('<p>You need entries sorted by key at all times, or you need range queries like "all entries between X and Y." If you just need predictable (not sorted) order, <code>LinkedHashMap</code> is faster.</p>')
+});
+
+/* ================= HASHTABLE ================= */
+T.push({
+  id:'hashtable', group:'Map Implementations', title:'Hashtable', tag:'legacy',
+  dek:'The original 1996 key-value store — synchronized, and stricter about nulls than HashMap.',
+  body:
+    '<p><code>Hashtable</code> predates the Collections Framework, just like <code>Vector</code>. It\'s functionally similar to <code>HashMap</code> but every method is <code>synchronized</code>, and — unlike <code>HashMap</code> — it throws <code>NullPointerException</code> if you try to use <code>null</code> as either a key or a value.</p>' +
+    code(
+'Hashtable<String, Integer> legacy = new Hashtable<>();\n' +
+'legacy.put("id", 42);\n' +
+'System.out.println(legacy.get("id"));\n' +
+'// legacy.put(null, 1);  // throws NullPointerException'
+    ) +
+    output('42') +
+    callout('avoid', 'Superseded', 'For thread safety, <code>ConcurrentHashMap</code> (from <code>java.util.concurrent</code>) offers far better throughput — it only locks small portions of the table instead of the whole thing on every call. For single-threaded code, just use <code>HashMap</code>.') +
+    useWhen('<p>Essentially only when maintaining code that already uses it. New code should reach for <code>HashMap</code> (no thread safety needed) or <code>ConcurrentHashMap</code> (thread safety needed).</p>') +
+
+    '<h2>The Map family, side by side</h2>' +
+    table(['', 'Order', 'Nulls', 'Thread-safe?', 'Lookup'],
+      [
+        ['HashMap', 'None', '1 null key, many null values', 'No', og('O(1) avg')],
+        ['LinkedHashMap', 'Insertion (or access)', 'Same as HashMap', 'No', og('O(1) avg')],
+        ['TreeMap', 'Sorted by key', 'No null keys (usually)', 'No', om('O(log n)')],
+        ['Hashtable', 'None', 'No nulls at all', 'Yes (coarse)', og('O(1) avg')]
+      ]
+    ) +
+    quiz(
+      'Which Map would silently accept null as a key without throwing an exception?',
+      ['Hashtable', 'HashMap', 'Both accept null keys equally', 'Neither accepts null keys'],
+      1,
+      '<strong>Correct answer: HashMap.</strong> HashMap permits exactly one null key. Hashtable — and its thread-safe modern replacement, ConcurrentHashMap — both reject null keys and values outright.'
+    )
+});
+
+})();
+
+
+(function(){
+"use strict";
+var H = window.__jc_helpers;
+var code = H.code, output = H.output, callout = H.callout, useWhen = H.useWhen, table = H.table;
+var og = H.og, om = H.om, ob = H.ob, quiz = H.quiz;
+var T = window.__jc_topics;
+
+/* ================= COMPARABLE VS COMPARATOR ================= */
+T.push({
+  id:'comparable-comparator', group:'Core Mechanisms', title:'Comparable vs Comparator', tag:null,
+  dek:'Two different ways to answer "which of these comes first?" — one built into the class, one supplied from outside.',
+  body:
+    '<h2>Comparable&lt;T&gt; — one natural order, defined by the class itself</h2>' +
+    '<p>A class implements <code>Comparable</code> to declare its own single, default ordering via <code>compareTo()</code>. <code>Collections.sort()</code> and <code>TreeSet</code>/<code>TreeMap</code> use this automatically if no other ordering is supplied.</p>' +
+    code(
+'class Employee implements Comparable<Employee> {\n' +
+'    String name;\n' +
+'    int salary;\n' +
+'    Employee(String name, int salary) { this.name = name; this.salary = salary; }\n' +
+'\n' +
+'    @Override\n' +
+'    public int compareTo(Employee other) {\n' +
+'        return Integer.compare(this.salary, other.salary); // natural order: by salary\n' +
+'    }\n' +
+'\n' +
+'    public String toString() { return name + "(" + salary + ")"; }\n' +
+'}\n' +
+'\n' +
+'List<Employee> team = new ArrayList<>(List.of(\n' +
+'    new Employee("Sam", 72000), new Employee("Lee", 65000), new Employee("Kim", 91000)\n' +
+'));\n' +
+'Collections.sort(team);\n' +
+'System.out.println(team);'
+    ) +
+    output('[Lee(65000), Sam(72000), Kim(91000)]') +
+    '<h2>Comparator&lt;T&gt; — as many orderings as you want, defined from outside</h2>' +
+    '<p>A <code>Comparator</code> is a separate object you pass in, so the same class can be sorted a dozen different ways depending on the situation — without ever touching the class itself.</p>' +
+    code(
+'Comparator<Employee> byName = Comparator.comparing(e -> e.name);\n' +
+'team.sort(byName);\n' +
+'System.out.println(team);\n' +
+'\n' +
+'Comparator<Employee> bySalaryDesc = Comparator.comparingInt((Employee e) -> e.salary).reversed();\n' +
+'team.sort(bySalaryDesc);\n' +
+'System.out.println(team);\n' +
+'\n' +
+'// chain: by department, then by name within department\n' +
+'// team.sort(Comparator.comparing(e -> e.dept).thenComparing(e -> e.name));'
+    ) +
+    output('[Kim(91000), Lee(65000), Sam(72000)]\n[Kim(91000), Sam(72000), Lee(65000)]') +
+    table(['', 'Comparable', 'Comparator'],
+      [
+        ['Where it lives', 'Inside the class (implements Comparable)', 'A separate object, passed in'],
+        ['How many orderings', 'Exactly one — the "natural" order', 'As many as you want'],
+        ['Method', 'compareTo(other)', 'compare(a, b)'],
+        ['Typical use', 'sort(list), TreeSet, TreeMap default order', 'list.sort(cmp), custom TreeSet/TreeMap order']
+      ]
+    ) +
+    useWhen('<p>Implement <code>Comparable</code> when there\'s one obvious default order for a class (like numbers sorting numerically, or dates sorting chronologically). Reach for a <code>Comparator</code> whenever you need a different order for a specific situation, or when you can\'t modify the class at all (e.g. it\'s from a library).</p>') +
+    quiz(
+      'You need to sort the same List<Product> by price in one screen and by name in another. What\'s the right approach?',
+      ['Implement Comparable twice with two different compareTo methods', 'Implement Comparable once for price, and pass a Comparator for name', 'Use Comparable for both — call compareTo twice', 'This isn\'t possible without duplicating the class'],
+      1,
+      '<strong>Correct answer: the second option.</strong> A class can only implement Comparable once (one natural order). For every other ordering you need, pass in a Comparator — e.g. <code>Comparator.comparing(p -> p.name)</code> — without touching the class at all.'
+    )
+});
+
+/* ================= ITERATOR ================= */
+T.push({
+  id:'iterator', group:'Core Mechanisms', title:'Iterator and ListIterator', tag:null,
+  dek:'How for-each actually works under the hood — and the one trap almost every beginner hits.',
+  body:
+    '<p>Every <code>Collection</code> is <code>Iterable</code>, meaning it can hand out an <code>Iterator</code>: an object with <code>hasNext()</code>, <code>next()</code>, and <code>remove()</code>. A for-each loop is compiler sugar for exactly this pattern.</p>' +
+    code(
+'List<String> names = new ArrayList<>(List.of("Ann", "Bo", "Cy"));\n' +
+'\n' +
+'Iterator<String> it = names.iterator();\n' +
+'while (it.hasNext()) {\n' +
+'    String name = it.next();\n' +
+'    System.out.println(name);\n' +
+'}\n' +
+'\n' +
+'// exactly equivalent to:\n' +
+'for (String name : names) {\n' +
+'    System.out.println(name);\n' +
+'}'
+    ) +
+    '<h2>The fail-fast trap</h2>' +
+    '<p>Most collections are <strong>fail-fast</strong>: if you structurally modify them any way other than through the iterator\'s own <code>remove()</code>, the next call to <code>next()</code> throws <code>ConcurrentModificationException</code> — even in single-threaded code.</p>' +
+    code(
+'List<String> items = new ArrayList<>(List.of("a", "b", "c"));\n' +
+'\n' +
+'for (String item : items) {\n' +
+'    if (item.equals("b")) {\n' +
+'        items.remove(item);   // modifying the list directly, mid-loop\n' +
+'    }\n' +
+'}\n' +
+'// throws ConcurrentModificationException on the next iteration'
+    ) +
+    output('Exception in thread "main" java.util.ConcurrentModificationException') +
+    '<p>The fix: remove through the iterator itself, which keeps its internal bookkeeping in sync.</p>' +
+    code(
+'Iterator<String> it = items.iterator();\n' +
+'while (it.hasNext()) {\n' +
+'    String item = it.next();\n' +
+'    if (item.equals("b")) {\n' +
+'        it.remove();   // safe — the iterator knows about this change\n' +
+'    }\n' +
+'}\n' +
+'System.out.println(items);'
+    ) +
+    output('[a, c]') +
+    '<h2>ListIterator — a bidirectional upgrade for Lists</h2>' +
+    '<p><code>ListIterator</code> extends <code>Iterator</code> and, being List-specific, can also walk <em>backward</em> with <code>hasPrevious()</code>/<code>previous()</code>, and replace the current element in place with <code>set()</code> — none of which a plain <code>Iterator</code> can do.</p>' +
+    code(
+'ListIterator<String> lit = items.listIterator();\n' +
+'while (lit.hasNext()) {\n' +
+'    String item = lit.next();\n' +
+'    if (item.equals("a")) lit.set("A"); // in-place replace\n' +
+'}\n' +
+'System.out.println(items);'
+    ) +
+    output('[A, c]') +
+    callout('info', 'A relic worth recognizing', '<code>Enumeration</code> is an even older (pre-1.2) read-only, forward-only iteration interface, still seen on legacy classes like <code>Vector</code> and <code>Hashtable</code>. It has no <code>remove()</code> method at all.')
+});
+
+/* ================= COLLECTIONS UTILITY ================= */
+T.push({
+  id:'collections-utility', group:'Core Mechanisms', title:'The Collections Utility Class', tag:null,
+  dek:'Static helper methods that work on any List, Set, or Map — sorting, searching, wrapping, and more.',
+  body:
+    '<p><code>java.util.Collections</code> (singular class, not to be confused with the <code>Collection</code> interface) is a toolbox of static methods that operate on any collection through its interface, plus a matching <code>Arrays</code> class for raw arrays.</p>' +
+    code(
+'List<Integer> nums = new ArrayList<>(List.of(5, 3, 8, 1, 9));\n' +
+'\n' +
+'Collections.sort(nums);\n' +
+'System.out.println(nums);\n' +
+'\n' +
+'Collections.reverse(nums);\n' +
+'System.out.println(nums);\n' +
+'\n' +
+'System.out.println(Collections.max(nums));\n' +
+'System.out.println(Collections.min(nums));\n' +
+'\n' +
+'Collections.sort(nums);\n' +
+'int idx = Collections.binarySearch(nums, 8);  // list MUST already be sorted\n' +
+'System.out.println(idx);'
+    ) +
+    output('[1, 3, 5, 8, 9]\n[9, 8, 5, 3, 1]\n9\n1\n3') +
+    '<h2>Read-only and thread-safe wrappers</h2>' +
+    code(
+'List<String> mutable = new ArrayList<>(List.of("a", "b"));\n' +
+'List<String> readOnly = Collections.unmodifiableList(mutable);\n' +
+'// readOnly.add("c");  // throws UnsupportedOperationException\n' +
+'\n' +
+'List<String> threadSafe = Collections.synchronizedList(new ArrayList<>());'
+    ) +
+    table(['Method', 'What it does'],
+      [
+        ['sort(list) / sort(list, comparator)', 'In-place, stable merge sort'],
+        ['reverse(list)', 'Reverses element order in place'],
+        ['shuffle(list)', 'Randomizes order (Fisher–Yates)'],
+        ['max(coll) / min(coll)', 'Linear scan for the extreme by natural order or Comparator'],
+        ['binarySearch(list, key)', 'O(log n) search — only correct on an already-sorted list'],
+        ['unmodifiableList/Set/Map(coll)', 'Wraps in a read-only view'],
+        ['synchronizedList/Set/Map(coll)', 'Wraps so every method call is synchronized'],
+        ['emptyList() / singletonList(x)', 'Shared, allocation-free constants for the common small cases']
+      ]
+    ) +
+    useWhen('<p>Reach for these instead of hand-writing loops for sorting, searching, or shuffling — they\'re well-tested and work across every implementation of the relevant interface. Use the <code>unmodifiable*</code> wrappers whenever you\'re handing a collection to code you don\'t fully trust not to mutate it.</p>')
+});
+
+})();
+
+
+(function(){
+"use strict";
+var H = window.__jc_helpers;
+var code = H.code, output = H.output, callout = H.callout, useWhen = H.useWhen, table = H.table;
+var og = H.og, om = H.om, ob = H.ob, quiz = H.quiz;
+var T = window.__jc_topics;
+
+/* ================= TIME COMPLEXITY ================= */
+T.push({
+  id:'complexity', group:'Reference', title:'Time Complexity Cheat Sheet', tag:null,
+  dek:'Every implementation covered in this guide, side by side, for the operations you\'ll actually call.',
+  body:
+    '<p>These are <strong>average-case</strong> complexities. Where the worst case differs meaningfully (mostly around hashing collisions), it\'s called out separately.</p>' +
+    '<h2>List implementations</h2>' +
+    table(['', 'get(i)', 'add / remove at end', 'add / remove in middle', 'contains(x)'],
+      [
+        ['ArrayList', og('O(1)'), og('O(1)*'), ob('O(n)'), ob('O(n)')],
+        ['LinkedList', ob('O(n)'), og('O(1)'), ob('O(n) to find + O(1) to link'), ob('O(n)')],
+        ['Vector', og('O(1)'), og('O(1)*'), ob('O(n)'), ob('O(n)')]
+      ]
+    ) +
+    '<h2>Set implementations</h2>' +
+    table(['', 'add(x)', 'remove(x)', 'contains(x)', 'iteration order'],
+      [
+        ['HashSet', og('O(1) avg'), og('O(1) avg'), og('O(1) avg'), 'none'],
+        ['LinkedHashSet', og('O(1) avg'), og('O(1) avg'), og('O(1) avg'), 'insertion'],
+        ['TreeSet', om('O(log n)'), om('O(log n)'), om('O(log n)'), 'sorted']
+      ]
+    ) +
+    '<h2>Queue / Deque implementations</h2>' +
+    table(['', 'insert', 'remove', 'peek/element'],
+      [
+        ['ArrayDeque', og('O(1) amortized'), og('O(1) amortized'), og('O(1)')],
+        ['LinkedList (as Deque)', og('O(1)'), og('O(1)'), og('O(1)')],
+        ['PriorityQueue', om('O(log n)'), om('O(log n)'), og('O(1)')]
+      ]
+    ) +
+    '<h2>Map implementations</h2>' +
+    table(['', 'get(k)', 'put(k,v)', 'remove(k)', 'iteration order'],
+      [
+        ['HashMap', og('O(1) avg'), og('O(1) avg'), og('O(1) avg'), 'none'],
+        ['LinkedHashMap', og('O(1) avg'), og('O(1) avg'), og('O(1) avg'), 'insertion / access'],
+        ['TreeMap', om('O(log n)'), om('O(log n)'), om('O(log n)'), 'sorted by key'],
+        ['Hashtable', og('O(1) avg'), og('O(1) avg'), og('O(1) avg'), 'none']
+      ]
+    ) +
+    callout('info', '*About "amortized"', 'ArrayList/Vector\'s add-at-end is O(1) <em>on average</em>. Any individual call can be O(n) the moment the backing array is full and must be reallocated and copied — but that happens rarely enough that the average stays constant.') +
+    quiz(
+      'You need frequent contains(x) checks on a large collection and don\'t care about order. Which backing structure should you look for?',
+      ['A resizable array (ArrayList)', 'A linked list (LinkedList)', 'A hash table (HashSet/HashMap)', 'A balanced tree (TreeSet/TreeMap)'],
+      2,
+      '<strong>Correct answer: a hash table.</strong> ArrayList and LinkedList both need a linear O(n) scan to check membership. A hash-table-backed Set/Map answers contains(x) in O(1) average — the balanced tree is faster than linear scanning too (O(log n)) but slower than hashing when order doesn\'t matter.'
+    )
+});
+
+/* ================= CHOOSING ================= */
+T.push({
+  id:'choosing', group:'Reference', title:'When to Use Each Collection', tag:null,
+  dek:'A consolidated decision guide — the "when should I use this?" boxes from every page, gathered in one place.',
+  body:
+    '<h2>Start with the shape of the problem</h2>' +
+    table(['If you need…', 'Reach for'],
+      [
+        ['Ordered, duplicate-friendly, indexed access', 'List — usually ArrayList'],
+        ['No duplicates, fastest possible lookup, order doesn\'t matter', 'HashSet'],
+        ['No duplicates, but a predictable iteration order', 'LinkedHashSet'],
+        ['No duplicates, always sorted', 'TreeSet'],
+        ['FIFO or LIFO access at either end', 'ArrayDeque'],
+        ['Always process the smallest/highest-priority item next', 'PriorityQueue'],
+        ['Key → value lookup, order doesn\'t matter', 'HashMap'],
+        ['Key → value lookup, predictable order (or LRU cache)', 'LinkedHashMap'],
+        ['Key → value lookup, always sorted by key', 'TreeMap']
+      ]
+    ) +
+    '<h2>Inside List: ArrayList or LinkedList?</h2>' +
+    '<ul>' +
+      '<li>Mostly reading by index, or appending to the end → <strong>ArrayList</strong> (the default).</li>' +
+      '<li>Frequent inserts/removes at the front, back, or (once located) the middle, and rarely indexing → <strong>LinkedList</strong>, or better, <strong>ArrayDeque</strong> if you don\'t need List-specific methods.</li>' +
+    '</ul>' +
+    '<h2>Legacy classes — Vector, Stack, Hashtable</h2>' +
+    '<p>All three predate the framework and are superseded: <code>Vector</code> → <code>ArrayList</code> (or <code>Collections.synchronizedList</code> if you need synchronization), <code>Stack</code> → <code>ArrayDeque</code>, <code>Hashtable</code> → <code>HashMap</code> or <code>ConcurrentHashMap</code>. You\'ll mostly meet them reading older code.</p>' +
+    '<h2>Need thread safety?</h2>' +
+    '<p>Don\'t reach for the legacy synchronized classes by default — <code>java.util.concurrent</code> offers finer-grained alternatives with much better throughput under contention:</p>' +
+    table(['Need', 'Reach for'],
+      [
+        ['Thread-safe Map', 'ConcurrentHashMap'],
+        ['Thread-safe List, read far more often than written', 'CopyOnWriteArrayList'],
+        ['Producer/consumer hand-off queue', 'BlockingQueue implementations (ArrayBlockingQueue, LinkedBlockingQueue)'],
+        ['Thread-safe sorted Set/Map', 'ConcurrentSkipListSet / ConcurrentSkipListMap']
+      ]
+    ) +
+    callout('info', 'Still unsure?', 'Every implementation page in this guide has its own <strong>"When should I use this?"</strong> box with more specific reasoning — this page is just the quick-reference summary of all of them.')
+});
+
+/* ================= INTERVIEW QUESTIONS ================= */
+T.push({
+  id:'interview', group:'Reference', title:'Common Interview Questions', tag:null,
+  dek:'The questions that come up again and again — with the short, correct answer for each.',
+  body:
+    '<h2>1. What\'s the difference between ArrayList and LinkedList?</h2>' +
+    '<p><code>ArrayList</code> is backed by a resizable array: O(1) indexed access, O(n) middle insertion/removal (shifting). <code>LinkedList</code> is a doubly-linked chain: O(1) insertion/removal at the ends, O(n) indexed access (traversal). Default to ArrayList unless you specifically need cheap end operations.</p>' +
+
+    '<h2>2. How does HashMap handle collisions?</h2>' +
+    '<p>Two keys with the same bucket index chain together in that bucket (originally a linked list). Since Java 8, a bucket\'s chain converts to a small red-black tree once it exceeds 8 entries (and the table is large enough), improving worst-case lookup from O(n) to O(log n).</p>' +
+
+    '<h2>3. Why must equals() and hashCode() be overridden together?</h2>' +
+    '<p>Hash-based collections use <code>hashCode()</code> to pick a bucket and <code>equals()</code> to confirm a match within that bucket. If two "equal" objects return different hash codes, they can land in different buckets and a hash-based Set/Map will treat them as distinct — silently breaking duplicate detection and lookups.</p>' +
+
+    '<h2>4. What\'s the difference between Comparable and Comparator?</h2>' +
+    '<p><code>Comparable</code> is implemented by the class itself and defines one natural order (<code>compareTo</code>). <code>Comparator</code> is a separate object passed in from outside, and you can define as many as you like (<code>compare</code>), including chaining with <code>thenComparing()</code>.</p>' +
+
+    '<h2>5. What is fail-fast iteration, and how do you avoid the exception?</h2>' +
+    '<p>Most collections detect structural modification during iteration and throw <code>ConcurrentModificationException</code> on the next <code>next()</code> call. Avoid it by removing through <code>Iterator.remove()</code> instead of the collection\'s own <code>remove()</code> method, or by iterating over a copy.</p>' +
+
+    '<h2>6. Why doesn\'t Map extend Collection?</h2>' +
+    '<p>A <code>Collection</code> holds single elements; a <code>Map</code> holds key-value pairs — a fundamentally different contract (there\'s no single "add(element)" that makes sense for a pair without a key). Map instead exposes collection-shaped views: <code>keySet()</code>, <code>values()</code>, <code>entrySet()</code>.</p>' +
+
+    '<h2>7. HashSet vs TreeSet vs LinkedHashSet — when would you use each?</h2>' +
+    '<p><strong>HashSet</strong> for raw speed with no order guarantee. <strong>LinkedHashSet</strong> when you need Set semantics but also a predictable (insertion-order) iteration. <strong>TreeSet</strong> when elements must stay sorted, or you need range queries like <code>headSet</code>/<code>tailSet</code>.</p>' +
+
+    '<h2>8. What happens when you add a duplicate to a Set?</h2>' +
+    '<p><code>add()</code> returns <code>false</code> and the set is left unchanged — no exception is thrown.</p>' +
+
+    '<h2>9. Is ArrayList thread-safe? What are the alternatives if you need thread safety?</h2>' +
+    '<p>No. Options: wrap it with <code>Collections.synchronizedList()</code> for coarse-grained locking, or use <code>CopyOnWriteArrayList</code> for a read-heavy, rarely-written list where reads should never block.</p>' +
+
+    '<h2>10. How does PriorityQueue decide what "priority" means?</h2>' +
+    '<p>By natural order (<code>Comparable</code>) if the elements implement it, or by a <code>Comparator</code> supplied at construction. The <em>smallest</em> element according to that ordering is always the one <code>peek()</code>/<code>poll()</code> return — for a "largest first" queue, supply a reversed comparator.</p>' +
+
+    '<h2>11. What\'s the real difference between Iterator and ListIterator?</h2>' +
+    '<p><code>Iterator</code> is forward-only with <code>remove()</code>. <code>ListIterator</code> (List-specific) adds backward traversal (<code>hasPrevious</code>/<code>previous</code>) and in-place replacement (<code>set()</code>), and can be created starting at any index.</p>' +
+
+    '<h2>12. Why is Vector considered legacy?</h2>' +
+    '<p>Every method is synchronized, even when you don\'t need thread safety, which adds needless overhead. Modern code uses <code>ArrayList</code> for single-threaded cases and purpose-built concurrent classes when it actually needs thread safety.</p>' +
+
+    quiz(
+      'A hash-based Set treats two objects you consider "equal" as different elements, letting duplicates slip through. What\'s the most likely cause?',
+      ['The class didn\'t implement Comparable', 'hashCode() wasn\'t overridden to match equals(), so the objects land in different buckets', 'The Set was actually a List', 'HashSet doesn\'t support custom objects'],
+      1,
+      '<strong>Correct answer: the second option.</strong> Hash-based collections rely on equal objects producing equal hash codes. If equals() is overridden but hashCode() isn\'t (or they disagree), logically-equal objects can hash into different buckets and the Set never even compares them with equals().'
+    )
+});
+
+})();
+
+
+(function(){
+"use strict";
+var H = window.__jc_helpers;
+var el = H.el, highlightJava = H.highlightJava, stripHtml = H.stripHtml, renderTree = H.renderTree;
+var TOPICS = window.__jc_topics;
+
+var GROUP_ORDER = ['Getting Started', 'List Implementations', 'Set Implementations', 'Queue & Deque', 'Map Implementations', 'Core Mechanisms', 'Reference'];
+var byId = {};
+TOPICS.forEach(function(t){ byId[t.id] = t; });
+
+var visited = {}; // in-memory only (artifacts can't rely on persistent browser storage)
+var currentId = null;
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+var sidebarEl = document.getElementById('sidebar');
+function buildSidebar(){
+  sidebarEl.innerHTML = '';
+  GROUP_ORDER.forEach(function(group){
+    var items = TOPICS.filter(function(t){ return t.group === group; });
+    if(!items.length) return;
+    var wrap = el('div','navgroup');
+    wrap.appendChild(el('div','navgroup-label', group));
+    items.forEach(function(t){
+      var a = el('div','navlink');
+      a.dataset.id = t.id;
+      var tagHtml = t.tag ? '<span class="ntag ' + t.tag + '">' + (t.tag==='iface'?'interface':(t.tag==='legacy'?'legacy':'class')) + '</span>' : '';
+      a.innerHTML = '<span class="dot"></span><span class="nlbl">' + t.title + '</span>' + tagHtml;
+      a.addEventListener('click', function(){ navigate(t.id); closeMobileSidebar(); });
+      wrap.appendChild(a);
+    });
+    sidebarEl.appendChild(wrap);
+  });
+}
+
+function refreshSidebarState(){
+  sidebarEl.querySelectorAll('.navlink').forEach(function(a){
+    a.classList.toggle('active', a.dataset.id === currentId);
+    a.classList.toggle('visited', !!visited[a.dataset.id] && a.dataset.id !== currentId);
+  });
+  var total = TOPICS.length;
+  var done = Object.keys(visited).length;
+  document.getElementById('progressLabel').textContent = done + ' / ' + total;
+  document.getElementById('progressFill').style.width = (total ? (done/total*100) : 0) + '%';
+}
+
+/* ============================================================
+   CODE / QUIZ POST-PROCESSING
+   ============================================================ */
+function postProcessContent(container){
+  // syntax highlight
+  container.querySelectorAll('code.language-java').forEach(function(codeEl){
+    codeEl.innerHTML = highlightJava(codeEl.textContent);
+  });
+  // copy buttons
+  container.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var codeEl = btn.closest('.codeblock').querySelector('code');
+      var text = codeEl.textContent;
+      var done = function(){
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1400);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+      } else {
+        fallbackCopy(text); done();
+      }
+    });
+  });
+  // quizzes
+  container.querySelectorAll('.quiz').forEach(function(qEl){
+    var opts = qEl.querySelectorAll('.quiz-opt');
+    var feedback = qEl.querySelector('.quiz-feedback');
+    opts.forEach(function(opt){
+      opt.addEventListener('click', function(){
+        if(opt.disabled) return;
+        var isCorrect = opt.dataset.correct === '1';
+        opts.forEach(function(o){ o.disabled = true; });
+        opt.classList.add(isCorrect ? 'correct' : 'incorrect');
+        if(!isCorrect){
+          var correctOpt = qEl.querySelector('.quiz-opt[data-correct="1"]');
+          if(correctOpt) correctOpt.classList.add('correct');
+        }
+        feedback.classList.add('show');
+      });
+    });
+  });
+}
+function fallbackCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* ============================================================
+   HIERARCHY DIAGRAM DATA (used on the Hierarchy page)
+   ============================================================ */
+var HIER_TREE = {
+  name:'Iterable', type:'iface', children:[
+    { name:'Collection', type:'iface', relation:'extends', children:[
+      { name:'List', type:'iface', relation:'extends', children:[
+        { name:'ArrayList', type:'cls', relation:'implements' },
+        { name:'LinkedList', type:'cls', relation:'implements' },
+        { name:'Vector', type:'cls', relation:'implements', children:[
+          { name:'Stack', type:'cls', relation:'extends' }
+        ]}
+      ]},
+      { name:'Queue', type:'iface', relation:'extends', children:[
+        { name:'PriorityQueue', type:'cls', relation:'implements' },
+        { name:'Deque', type:'iface', relation:'extends', children:[
+          { name:'ArrayDeque', type:'cls', relation:'implements' }
+        ]}
+      ]},
+      { name:'Set', type:'iface', relation:'extends', children:[
+        { name:'HashSet', type:'cls', relation:'implements', children:[
+          { name:'LinkedHashSet', type:'cls', relation:'extends' }
+        ]},
+        { name:'SortedSet', type:'iface', relation:'extends', children:[
+          { name:'TreeSet', type:'cls', relation:'implements' }
+        ]}
+      ]}
+    ]}
+  ]
+};
+
+function drawHierarchyIfPresent(){
+  var host = document.getElementById('hierDiagram');
+  var svg = document.getElementById('hierDiagramSvg');
+  if(host && svg){
+    // deep clone the tree data since renderTree mutates nodes with layout info
+    renderTree(host, svg, JSON.parse(JSON.stringify(HIER_TREE)));
+  }
+}
+window.addEventListener('resize', drawHierarchyIfPresent);
+
+/* ============================================================
+   PAGE RENDER
+   ============================================================ */
+var contentEl = document.getElementById('content');
+var pagenavEl = document.getElementById('pagenav');
+
+function tagLabel(tag){
+  if(tag==='iface') return 'interface';
+  if(tag==='legacy') return 'legacy class';
+  return 'class';
+}
+
+function render(id){
+  var topic = byId[id] || TOPICS[0];
+  currentId = topic.id;
+  visited[topic.id] = true;
+
+  var badges = '';
+  if(topic.tag){ badges += '<span class="badge ' + topic.tag + '">' + tagLabel(topic.tag) + '</span>'; }
+  badges += '<span class="badge outline">' + topic.group + '</span>';
+
+  contentEl.innerHTML =
+    '<div class="content-head">' +
+      '<div class="crumb">' + topic.group + '</div>' +
+      '<div class="badges">' + badges + '</div>' +
+      '<h1>' + topic.title + '</h1>' +
+      (topic.dek ? '<p class="dek">' + topic.dek + '</p>' : '') +
+    '</div>' +
+    '<div class="tbody">' + topic.body + '</div>';
+
+  postProcessContent(contentEl);
+  drawHierarchyIfPresent();
+
+  // prev/next
+  var idx = TOPICS.indexOf(topic);
+  var prev = TOPICS[idx-1];
+  var next = TOPICS[idx+1];
+  pagenavEl.innerHTML = '';
+  if(prev){
+    var pb = el('div','pagenav-btn prev');
+    pb.innerHTML = '<span class="pn-dir">← Previous</span><span class="pn-title">' + prev.title + '</span>';
+    pb.addEventListener('click', function(){ navigate(prev.id); });
+    pagenavEl.appendChild(pb);
+  } else { pagenavEl.appendChild(el('div','pagenav-spacer')); }
+  if(next){
+    var nb = el('div','pagenav-btn next');
+    nb.innerHTML = '<span class="pn-dir">Next →</span><span class="pn-title">' + next.title + '</span>';
+    nb.addEventListener('click', function(){ navigate(next.id); });
+    pagenavEl.appendChild(nb);
+  } else { pagenavEl.appendChild(el('div','pagenav-spacer')); }
+
+  refreshSidebarState();
+  window.scrollTo({top:0, behavior:'auto'});
+}
+
+function navigate(id){
+  if(location.hash.slice(1) === id){ render(id); }
+  else { location.hash = id; }
+}
+
+window.addEventListener('hashchange', function(){
+  var id = location.hash.slice(1) || TOPICS[0].id;
+  render(id);
+});
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+var searchIndex = TOPICS.map(function(t){
+  return {
+    id:t.id, title:t.title, group:t.group,
+    titleLower:t.title.toLowerCase(),
+    dekLower:(t.dek||'').toLowerCase(),
+    bodyLower: stripHtml(t.body).toLowerCase()
+  };
+});
+var searchBox = document.getElementById('searchBox');
+var searchResults = document.getElementById('searchResults');
+
+function runSearch(q){
+  q = q.trim().toLowerCase();
+  if(!q){ searchResults.classList.remove('show'); searchResults.innerHTML=''; return; }
+  var matches = searchIndex.map(function(item){
+    var score = 0;
+    if(item.titleLower.indexOf(q) === 0) score = 4;
+    else if(item.titleLower.indexOf(q) !== -1) score = 3;
+    else if(item.dekLower.indexOf(q) !== -1) score = 2;
+    else if(item.bodyLower.indexOf(q) !== -1) score = 1;
+    return { item:item, score:score };
+  }).filter(function(m){ return m.score > 0; })
+    .sort(function(a,b){ return b.score - a.score; })
+    .map(function(m){ return m.item; })
+    .slice(0, 8);
+  if(!matches.length){
+    searchResults.innerHTML = '<div class="sr-empty">No topics match "' + q + '"</div>';
+  } else {
+    searchResults.innerHTML = matches.map(function(m, i){
+      return '<div class="sr-item' + (i===0?' active':'') + '" data-id="' + m.id + '"><div class="sr-title">' + m.title + '</div><div class="sr-group">' + m.group + '</div></div>';
+    }).join('');
+  }
+  searchResults.classList.add('show');
+  searchResults.querySelectorAll('.sr-item').forEach(function(item){
+    item.addEventListener('click', function(){
+      navigate(item.dataset.id);
+      searchBox.value = '';
+      searchResults.classList.remove('show');
+    });
+  });
+}
+searchBox.addEventListener('input', function(){ runSearch(searchBox.value); });
+searchBox.addEventListener('keydown', function(e){
+  var items = Array.prototype.slice.call(searchResults.querySelectorAll('.sr-item'));
+  if(!items.length) return;
+  var activeIdx = items.findIndex(function(i){ return i.classList.contains('active'); });
+  if(e.key === 'ArrowDown'){ e.preventDefault(); activeIdx = Math.min(items.length-1, activeIdx+1); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); activeIdx = Math.max(0, activeIdx-1); }
+  else if(e.key === 'Enter'){ e.preventDefault(); items[activeIdx] && items[activeIdx].click(); return; }
+  else if(e.key === 'Escape'){ searchResults.classList.remove('show'); searchBox.blur(); return; }
+  else return;
+  items.forEach(function(i){ i.classList.remove('active'); });
+  items[activeIdx].classList.add('active');
+});
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.searchwrap')){ searchResults.classList.remove('show'); }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === '/' && document.activeElement !== searchBox){
+    e.preventDefault(); searchBox.focus();
+  }
+});
+
+/* ============================================================
+   THEME TOGGLE
+   ============================================================ */
+var themeBtn = document.getElementById('themeBtn');
+function applyTheme(mode){
+  document.documentElement.setAttribute('data-theme', mode);
+  themeBtn.textContent = mode === 'dark' ? '☀' : '◐';
+}
+var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+applyTheme(prefersDark ? 'dark' : 'light');
+themeBtn.addEventListener('click', function(){
+  var current = document.documentElement.getAttribute('data-theme');
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+/* ============================================================
+   MOBILE SIDEBAR
+   ============================================================ */
+var menuBtn = document.getElementById('menuBtn');
+var scrimEl = document.getElementById('scrim');
+function closeMobileSidebar(){ sidebarEl.classList.remove('open'); scrimEl.classList.remove('show'); }
+menuBtn.addEventListener('click', function(){ sidebarEl.classList.add('open'); scrimEl.classList.add('show'); });
+scrimEl.addEventListener('click', closeMobileSidebar);
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+buildSidebar();
+var initialId = location.hash.slice(1) || TOPICS[0].id;
+if(!byId[initialId]) initialId = TOPICS[0].id;
+render(initialId);
+
+})();
+
+</script>
+</body>
+</html>
